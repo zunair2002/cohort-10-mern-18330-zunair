@@ -1,53 +1,81 @@
-const footerGroups = [
-  {
-    title: 'Download',
-    items: ['iPhone app', 'Android app', 'Mac app', 'Windows app'],
-  },
-  {
-    title: 'Practice',
-    items: ['Products', 'Use cases', 'Articles', 'Exams'],
-  },
+import { Layers, ChevronDown } from 'lucide-react'
+
+const footerLinks = ['Terms of Service', 'Privacy Policy', 'Cookies', 'Sitemap']
+
+const socials = [
+  { label: 'Twitter', href: '#' },
+  { label: 'GitHub', href: '#' },
+  { label: 'Facebook', href: '#' },
+  { label: 'Dribbble', href: '#' },
 ]
 
 function Footer() {
   return (
-    <footer className="footer-shell" aria-label="Footer">
-      <div className="footer-main">
-        <div className="footer-about">
-          <a className="brand footer-brand" href="/" aria-label="StackNote home">
-            <span className="brand-mark" aria-hidden="true">S</span>
-            <span>StackNote</span>
+    <footer
+      className="mx-auto mb-5 w-[calc(100%-40px)] max-w-7xl rounded-3xl bg-[#0b1230] text-slate-300 shadow-xl shadow-slate-900/15 md:w-4/5"
+      aria-label="Footer"
+    >
+      <div className="px-5 py-10 md:px-8">
+        {/* Logo */}
+        <div className="flex justify-center">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-white"
+            aria-label="Flow UI home"
+          >
+            <Layers className="size-5" aria-hidden="true" />
+            <span>flow ui</span>
           </a>
-          <p>Design tools &amp; free assets for<br />web developers and designers</p>
         </div>
 
-        <div className="footer-links">
-          {footerGroups.map((group) => (
-            <div className="footer-link-group" key={group.title}>
-              <h2>{group.title}</h2>
-              {group.items.map((item) => (
-                <a className="footer-text" href="#" key={item}>{item}</a>
-              ))}
-            </div>
+        {/* Links */}
+        <nav
+          className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[11px] text-slate-400"
+          aria-label="Footer links"
+        >
+          {footerLinks.map((link) => (
+            <a
+              key={link}
+              href="#"
+              className="transition-colors hover:text-white"
+            >
+              {link}
+            </a>
           ))}
-        </div>
+        </nav>
 
-        <div className="footer-contact">
-          <h2>Get in touch</h2>
-          <a className="footer-join" href="mailto:hello@stacknote.app">Join us</a>
-        </div>
-      </div>
+        {/* Bottom row */}
+        <div className="mt-10 grid grid-cols-1 items-center gap-6 text-[11px] md:grid-cols-3">
+          {/* Language */}
+          <div className="flex justify-center md:justify-start">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-white"
+              aria-label="Select language"
+            >
+              <span>English</span>
+              <ChevronDown className="size-3" aria-hidden="true" />
+            </button>
+          </div>
 
-      <div className="footer-bottom">
-        <div className="footer-legal">
-          <a href="#">Terms &amp; Privacy</a>
-          <a href="#">Cookies</a>
-        </div>
-        <p>© 2026 StackNote. All rights reserved.</p>
-        <div className="footer-social" aria-label="Social links">
-          <a href="#" aria-label="GitHub">GH</a>
-          <a href="#" aria-label="Twitter">TW</a>
-          <a href="#" aria-label="Instagram">IG</a>
+          {/* Social */}
+          <div className="flex items-center justify-center gap-5" aria-label="Social links">
+            {socials.map(({ label, href }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="text-slate-400 transition-colors hover:text-white"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+
+          {/* Copyright */}
+          <p className="text-center text-slate-400 md:text-right">
+            © 2026 flow ui. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
