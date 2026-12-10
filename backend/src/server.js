@@ -8,12 +8,23 @@ const startServer = async () => {
         await pool.query('SELECT 1');
         logger.info('Database connection established successfully.');
 
-        app.listen(PORT,()=>{
-        logger.info(`backend server started on ${PORT}`)
-});
+        const server = app.listen(PORT, () => {
+          logger.info(`backend server started on ${PORT}`);
+        });
+
+        server.on('error', (error) => {
+          logger.error(
+            { errorType: error.name, code: error.code },
+            'Unable to start backend server'
+          );
+          process.exitCode = 1;
+        });
     }
     catch (error) {
-        logger.error('Error connecting to database:', error);
+        logger.error(
+            { errorType: error.name, code: error.code },
+            'Error connecting to database'
+        );
         process.exit(1);
     }
     
