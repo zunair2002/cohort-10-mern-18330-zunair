@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
+/** @typedef {import('../types/auth').AuthDialogProps} AuthDialogProps */
+
 const inputClass = 'h-11 w-full rounded-xl bg-[#eaeaea] px-4 font-normal placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-600'
 
+/** @param {AuthDialogProps} props */
 export default function AuthDialog({ register, onSuccess }) {
   const dialog = useRef(null)
   const request = useRef(null)
@@ -37,6 +40,7 @@ export default function AuthDialog({ register, onSuccess }) {
         body: JSON.stringify(fields),
         signal: controller.signal,
       })
+      /** @type {import('../types/auth').AuthResponse | null} */
       const result = await response.json().catch(() => null)
       if (!response.ok) throw new Error(result?.message || (!register && response.status === 404
         ? 'The login endpoint is unavailable.' : 'Unable to complete your request. Please try again.'))

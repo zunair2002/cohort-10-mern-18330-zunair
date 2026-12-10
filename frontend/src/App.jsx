@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 import AuthDialog from './components/AuthDialog'
 import DashboardPreview from './components/landingcomponents/DashboardPreview'
 
+/** @typedef {import('./types/auth').AuthSession} AuthSession */
+
+/** @returns {AuthSession | null} */
 function readSession() {
   try {
     const data = JSON.parse(sessionStorage.getItem('stacknote.session'))
@@ -23,6 +26,7 @@ function App() {
     return () => window.removeEventListener('hashchange', update)
   }, [])
 
+  /** @param {AuthSession} data */
   function enterDashboard(data) {
     sessionStorage.setItem('stacknote.session', JSON.stringify(data))
     setSession(data)
