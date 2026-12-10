@@ -28,7 +28,7 @@ function App() {
 
   /** @param {AuthSession} data */
   function enterDashboard(data) {
-    sessionStorage.setItem('stacknote.session', JSON.stringify(data))
+    try { sessionStorage.setItem('stacknote.session', JSON.stringify(data)) } catch { /* Storage is optional. */ }
     setSession(data)
     window.location.hash = 'dashboard'
   }
@@ -37,7 +37,7 @@ function App() {
     <main className="mx-auto max-w-7xl p-5 [&_header]:mb-5 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_h1]:text-2xl [&_h1]:font-bold">
       <header><h1>Welcome, {session.user.name}</h1>
         <button className="inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold transition hover:-translate-y-0.5 bg-slate-900 text-white shadow-lg hover:bg-slate-800" onClick={() => {
-          sessionStorage.removeItem('stacknote.session')
+          try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
           setSession(null)
           window.location.hash = 'home'
         }}>Log out</button>

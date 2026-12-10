@@ -1,6 +1,8 @@
-import { ChevronDown } from 'lucide-react'
-
-const footerLinks = ['Terms of Service', 'Privacy Policy', 'Cookies', 'Sitemap']
+const footerLinks = [
+  { label: 'Home', href: '#home' },
+  { label: 'Features', href: '#about' },
+  { label: 'Workspace', href: '#download' },
+]
 
 const socials = [
   { label: 'Twitter', href: '#', icon: 'twitter' },
@@ -43,28 +45,18 @@ function Footer() {
         >
           {footerLinks.map((link) => (
             <a
-              key={link}
-              href="#"
+              key={link.label}
+              href={link.href}
               className="transition-colors hover:text-white"
             >
-              {link}
+              {link.label}
             </a>
           ))}
         </nav>
 
         {/* Bottom row */}
         <div className="mt-10 grid grid-cols-1 items-center gap-6 text-[11px] md:grid-cols-3">
-          {/* Language */}
-          <div className="flex justify-center md:justify-start">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-white"
-              aria-label="Select language"
-            >
-              <span>English</span>
-              <ChevronDown className="size-3" aria-hidden="true" />
-            </button>
-          </div>
+          <div />
 
           {/* Social */}
           <div className="flex items-center justify-center gap-5" aria-label="Social links">

@@ -62,7 +62,7 @@ function DashboardPreview() {
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 [&_section]:rounded-xl [&_section]:border [&_section]:border-slate-200 [&_section]:bg-white [&_section]:p-3 [&_h3]:mb-2 [&_h3]:text-sm [&_h3]:font-semibold [&_label]:flex [&_label]:items-center [&_label]:gap-2 [&_label]:py-1 [&_label]:text-xs">
           <section>
-            <h3>Pending tasks</h3>
+            <h3>Preview tasks</h3>
             {noteCards.map(({ title }) => <label key={title}><input type="checkbox" /> Review {title}</label>)}
           </section>
           <section>

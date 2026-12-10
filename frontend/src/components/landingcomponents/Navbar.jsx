@@ -1,14 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const navigationLinks = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Community', href: '#community' },
+  { label: 'Community', href: '#about' },
 ]
 
 function Navbar() {
   const [active, setActive] = useState('Home')
   const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const syncActive = () => setActive(navigationLinks.find((link) => link.href === window.location.hash)?.label || 'Home')
+    syncActive()
+    window.addEventListener('hashchange', syncActive)
+    return () => window.removeEventListener('hashchange', syncActive)
+  }, [])
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 mx-auto w-[calc(100%-40px)] max-w-7xl md:w-4/5">
