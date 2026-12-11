@@ -1,7 +1,7 @@
 import LandingPage from './pages/landingpage/landingpage'
 import { useEffect, useState } from 'react'
 import AuthDialog from './components/AuthDialog'
-import DashboardPreview from './components/landingcomponents/DashboardPreview'
+import DashboardPage from './pages/dashboard/dashboard'
 
 /** @typedef {import('./types/auth').AuthSession} AuthSession */
 
@@ -34,16 +34,11 @@ function App() {
   }
 
   if (session) return (
-    <main className="mx-auto max-w-7xl p-5 [&_header]:mb-5 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_h1]:text-2xl [&_h1]:font-bold">
-      <header><h1>Welcome, {session.user.name}</h1>
-        <button className="inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold transition hover:-translate-y-0.5 bg-slate-900 text-white shadow-lg hover:bg-slate-800" onClick={() => {
-          try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
-          setSession(null)
-          window.location.hash = 'home'
-        }}>Log out</button>
-      </header>
-      <DashboardPreview />
-    </main>
+    <DashboardPage user={session.user} onLogout={() => {
+      try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
+      setSession(null)
+      window.location.hash = 'home'
+    }} />
   )
 
   return <>
