@@ -4,7 +4,6 @@ import logo from '../../assets/SN.png'
 const navigationLinks = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Community', href: '#about' },
 ]
 
 function Navbar() {

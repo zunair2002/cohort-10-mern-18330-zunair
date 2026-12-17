@@ -38,6 +38,7 @@ const Chevron = ({ orientation }) =>
 
 export default function CalendarPanel() {
   const [selected, setSelected] = useState(today)
+  const [month, setMonth] = useState(today)
 
   return (
     <section className="rounded-3xl border border-white/70 bg-white/55 p-6 shadow-[0_8px_32px_-12px_rgba(99,102,241,0.2)] backdrop-blur-xl">
@@ -48,6 +49,9 @@ export default function CalendarPanel() {
         required
         selected={selected}
         onSelect={setSelected}
+        month={month}
+        onMonthChange={setMonth}
+        onDayClick={(day) => setMonth(day)}
         weekStartsOn={1}
         showOutsideDays
         modifiers={{ hasNote: noteDates }}

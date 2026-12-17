@@ -24,6 +24,7 @@ function readSession() {
 function App() {
   const [session, setSession] = useState(readSession)
   const [hash, setHash] = useState(window.location.hash)
+  const [notes, setNotes] = useState([])
   useEffect(() => {
     const update = () => setHash(window.location.hash)
     window.addEventListener('hashchange', update)
@@ -37,10 +38,52 @@ function App() {
     window.location.hash = 'dashboard'
   }
 
+  async function requestNotes(path = '', options = {}) {
+    const response = await fetch((import.meta.env.VITE_API_BASE_URL || '') + `/api/notes${path}`, {
+      ...options,
+      headers: { Authorization: `Bearer ${session.token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+    })
+    const result = response.status === 204 ? null : await response.json().catch(() => null)
+    if (!response.ok) throw new Error(result?.message || 'Unable to update notes.')
+    return result?.data
+  }
+
+  async function saveNote(note) {
+    const data = await requestNotes(note.id ? `/${note.id}` : '', {
+      method: note.id ? 'PATCH' : 'POST', body: JSON.stringify(note),
+    })
+    setNotes((current) => note.id
+      ? current.map((item) => item.id === data.note.id ? data.note : item)
+      : [data.note, ...current])
+  }
+
+  async function deleteNote(note) {
+    await requestNotes(`/${note.id}`, { method: 'DELETE' })
+    setNotes((current) => current.filter((item) => item.id !== note.id))
+  }
+
+  useEffect(() => {
+    if (!session) return undefined
+    const controller = new AbortController()
+    fetch((import.meta.env.VITE_API_BASE_URL || '') + '/api/notes', {
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${session.token}` },
+    })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Unable to load notes.')))
+      .then((result) => setNotes(result.data.notes))
+      .catch((error) => { if (error.name !== 'AbortError') setNotes([]) })
+    return () => controller.abort()
+  }, [session])
+
+  function completeNote(note) {
+    return saveNote({ ...note, status: 'Ready', completing: true })
+  }
+
   if (session) return (
     (() => {
-      const pageProps = { user: session.user, onLogout: () => {
+      const pageProps = { user: session.user, notes, onSaveNote: saveNote, onDeleteNote: deleteNote, onCompleteNote: completeNote, onLogout: () => {
       try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
+      setNotes([])
       setSession(null)
       window.location.hash = 'home'
       }}

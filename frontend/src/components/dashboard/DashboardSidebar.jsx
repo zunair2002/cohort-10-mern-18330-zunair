@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, Heart, LayoutDashboard, Search, Settings, LogOut } from 'lucide-react'
+import { FileText, Heart, LayoutDashboard, Search, Settings, LogOut, Menu, X } from 'lucide-react'
 import logo from '../../assets/SN.png'
 
 const sections = [
@@ -22,6 +22,7 @@ const activeLabelFromHash = () =>
 
 export default function DashboardSidebar({ user, onLogout }) {
   const [active, setActive] = useState(activeLabelFromHash)
+  const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
     const syncActive = () => setActive(activeLabelFromHash())
@@ -30,7 +31,11 @@ export default function DashboardSidebar({ user, onLogout }) {
   }, [])
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col overflow-hidden border-r border-white/70 bg-white/55 px-4 py-5 text-slate-900 shadow-[8px_0_32px_-12px_rgba(99,102,241,0.2)] backdrop-blur-xl lg:flex">
+    <>
+      <button onClick={() => setIsOpen(true)} aria-label="Open navigation" className="fixed left-5 top-5 z-30 grid size-10 place-items-center rounded-xl bg-white/80 text-slate-900 shadow-sm backdrop-blur lg:hidden"><Menu className="size-5" /></button>
+      {isOpen && <button onClick={() => setIsOpen(false)} aria-label="Close navigation" className="fixed inset-0 z-40 bg-slate-950/30 lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 flex-col overflow-hidden border-r border-white/70 bg-white/90 px-4 py-5 text-slate-900 shadow-[8px_0_32px_-12px_rgba(99,102,241,0.2)] backdrop-blur-xl ${isOpen ? 'flex' : 'hidden'} lg:z-10 lg:flex lg:bg-white/55`}>
+      <button onClick={() => setIsOpen(false)} aria-label="Close navigation" className="ml-auto grid size-8 place-items-center rounded-lg hover:bg-slate-100 lg:hidden"><X className="size-4" /></button>
       <div className="w-full">
         
 
@@ -76,7 +81,7 @@ export default function DashboardSidebar({ user, onLogout }) {
                   <a
                     key={label}
                     href={href}
-                    onClick={() => setActive(label)}
+                    onClick={() => { setActive(label); setIsOpen(false) }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-600 transition-colors ${
                       isActive ? 'bg-white text-slate-950 ring-1 ring-white' : 'hover:bg-white/60 hover:text-slate-900'
@@ -99,9 +104,10 @@ export default function DashboardSidebar({ user, onLogout }) {
 <div className="relative mt-auto flex items-center gap-2 rounded-xl bg-slate-900 p-2 text-white shadow-[0_10px_22px_-14px_rgba(15,23,42,0.8)]">
   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-200 text-xs font-bold text-slate-900">{user?.name?.[0]?.toUpperCase()}</span>
   <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{user?.name}</p><p className="truncate text-[10px] text-slate-300">{user?.email || 'StackNote member'}</p></div>
-  <button onClick={onLogout} aria-label="Log out" className="grid size-8 place-items-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"><LogOut className="size-4" /></button>
+  <button onClick={() => { setIsOpen(false); onLogout() }} aria-label="Log out" className="grid size-8 place-items-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"><LogOut className="size-4" /></button>
 </div>
 
-    </aside>
+      </aside>
+    </>
   )
 }

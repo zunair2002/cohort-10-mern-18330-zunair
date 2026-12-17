@@ -6,7 +6,7 @@ import CalendarPanel from '../../components/dashboard/CalendarPanel'
 import RecentNotes from '../../components/dashboard/RecentNotes'
 import TaskList from '../../components/dashboard/TaskList'
 
-export default function DashboardPage({ user, onLogout }) {
+export default function DashboardPage({ user, onLogout, notes, onCompleteNote }) {
   return (
     <main className="min-h-dvh bg-[radial-gradient(ellipse_at_4%_62%,#ffe5c7,transparent_38%),radial-gradient(ellipse_at_96%_27%,#dce1ff,transparent_40%),linear-gradient(#eeece5,#faf9f5)] p-3 text-slate-900 sm:p-5">
 
@@ -69,7 +69,7 @@ export default function DashboardPage({ user, onLogout }) {
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
           <RecentNotes />
-          <TaskList />
+          <TaskList notes={notes} onComplete={onCompleteNote} />
         </div>
 
       </section>
