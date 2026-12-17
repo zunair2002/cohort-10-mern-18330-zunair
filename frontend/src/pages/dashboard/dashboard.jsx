@@ -1,4 +1,5 @@
 
+import { useState } from 'react'
 import { Search, Bell } from 'lucide-react'
 import DashboardSidebar from '../../components/dashboard/DashboardSidebar'
 import ActivityPanel from '../../components/dashboard/ActivityPanel'
@@ -7,6 +8,7 @@ import RecentNotes from '../../components/dashboard/RecentNotes'
 import TaskList from '../../components/dashboard/TaskList'
 
 export default function DashboardPage({ user, onLogout, notes, onCompleteNote }) {
+  const [selectedDate, setSelectedDate] = useState(new Date())
   return (
     <main className="min-h-dvh bg-[radial-gradient(ellipse_at_4%_62%,#ffe5c7,transparent_38%),radial-gradient(ellipse_at_96%_27%,#dce1ff,transparent_40%),linear-gradient(#eeece5,#faf9f5)] p-3 text-slate-900 sm:p-5">
 
@@ -63,13 +65,13 @@ export default function DashboardPage({ user, onLogout, notes, onCompleteNote })
 
         {/* Dashboard Content */}
         <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-          <ActivityPanel />
-          <CalendarPanel />
+          <ActivityPanel notes={notes} />
+          <CalendarPanel selectedDate={selectedDate} onDateSelect={setSelectedDate} />
         </div>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-          <RecentNotes />
-          <TaskList notes={notes} onComplete={onCompleteNote} />
+          <RecentNotes notes={notes} />
+          <TaskList notes={notes} selectedDate={selectedDate} onComplete={onCompleteNote} />
         </div>
 
       </section>

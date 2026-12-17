@@ -36,8 +36,7 @@ const modifiersClassNames = {
 const Chevron = ({ orientation }) =>
   orientation === 'left' ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />
 
-export default function CalendarPanel() {
-  const [selected, setSelected] = useState(today)
+export default function CalendarPanel({ selectedDate, onDateSelect }) {
   const [month, setMonth] = useState(today)
 
   return (
@@ -47,8 +46,8 @@ export default function CalendarPanel() {
       <DayPicker
         mode="single"
         required
-        selected={selected}
-        onSelect={setSelected}
+        selected={selectedDate}
+        onSelect={onDateSelect}
         month={month}
         onMonthChange={setMonth}
         onDayClick={(day) => setMonth(day)}

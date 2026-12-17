@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, Heart, LayoutDashboard, Search, Settings, LogOut, Menu, X } from 'lucide-react'
+import { FileText, Heart, LayoutDashboard, Search, LogOut, Menu, X } from 'lucide-react'
 import logo from '../../assets/SN.png'
 
 const sections = [
@@ -10,10 +10,6 @@ const sections = [
       { label: 'Notes', href: '#notes', icon: FileText },
       { label: 'Favorites', href: '#favorites', icon: Heart },
     ],
-  },
-  {
-    title: 'Account',
-    links: [{ label: 'Settings', href: '#settings', icon: Settings }],
   },
 ]
 

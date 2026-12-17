@@ -10,6 +10,11 @@ const statuses = [
 export default function NotesPage({ user, onLogout, notes, onSaveNote, onDeleteNote }) {
   const [modal, setModal] = useState(null)
   const [error, setError] = useState('')
+  const [page, setPage] = useState(1)
+  const pageSize = 3
+  const totalPages = Math.max(1, Math.ceil(notes.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const visibleNotes = notes.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const openModal = (nextModal) => setModal({ ...nextModal, returnFocus: document.activeElement })
   const closeModal = () => {
@@ -70,7 +75,8 @@ export default function NotesPage({ user, onLogout, notes, onSaveNote, onDeleteN
 
           <div className="grid gap-6 xl:grid-cols-4">
             {statuses.map((status) => {
-              const items = notes.filter((n) => n.status === status.key)
+              const items = visibleNotes.filter((n) => n.status === status.key)
+              const totalItems = notes.filter((n) => n.status === status.key).length
               return (
                 <div key={status.key}>
                   <div className="flex items-center justify-between px-1">
@@ -78,7 +84,7 @@ export default function NotesPage({ user, onLogout, notes, onSaveNote, onDeleteN
                       <span className={`size-2.5 rounded-full ${status.dot}`} />
                       <h3 className="font-semibold">{status.key}</h3>
                     </div>
-                    <span className="text-xs text-slate-400">{items.length}</span>
+                    <span className="text-xs text-slate-400">{totalItems}</span>
                   </div>
 
                   <div className="mt-3 space-y-3">
@@ -118,6 +124,13 @@ export default function NotesPage({ user, onLogout, notes, onSaveNote, onDeleteN
                 </div>
               )
             })}
+          </div>
+          <div className="mt-6 flex items-center justify-between border-t border-white/70 pt-4 text-xs text-slate-500">
+            <span>Page {currentPage} of {totalPages}</span>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={currentPage === 1} className="rounded-lg border border-slate-200 bg-white/70 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+              <button type="button" onClick={() => setPage((value) => Math.min(totalPages, value + 1))} disabled={currentPage === totalPages} className="rounded-lg border border-slate-200 bg-white/70 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+            </div>
           </div>
         </div>
       </section>
