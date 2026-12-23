@@ -22,6 +22,7 @@ function noteId(value) {
 
 const selectNotes = `SELECT id, title, content AS text,
   IF(is_completed, 'Ready', 'To do') AS status,
+  is_favorite AS isFavorite,
   created_at AS createdAt, updated_at AS updatedAt FROM notes`;
 
 router.get('/', async (req, res, next) => {
@@ -37,6 +38,20 @@ router.post('/', async (req, res, next) => {
     const [result] = await pool.execute('INSERT INTO notes (user_id, title, content, is_completed) VALUES (?, ?, ?, FALSE)', [req.user.id, title, text]);
     const [rows] = await pool.execute(`${selectNotes} WHERE id = ? AND user_id = ?`, [result.insertId, req.user.id]);
     res.status(201).json({ status: 'success', data: { note: rows[0] } });
+  } catch (error) { next(error); }
+});
+
+router.patch('/:id/favorite', async (req, res, next) => {
+  try {
+    const id = noteId(req.params.id);
+    const isFavorite = req.body?.isFavorite === true;
+    const [result] = await pool.execute(
+      'UPDATE notes SET is_favorite = ? WHERE id = ? AND user_id = ?',
+      [isFavorite, id, req.user.id]
+    );
+    if (!result.affectedRows) return next(new GlobalError('Note not found.', 404));
+    const [rows] = await pool.execute(`${selectNotes} WHERE id = ? AND user_id = ?`, [id, req.user.id]);
+    res.json({ status: 'success', data: { note: rows[0] } });
   } catch (error) { next(error); }
 });
 

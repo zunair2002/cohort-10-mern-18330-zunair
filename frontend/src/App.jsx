@@ -5,7 +5,6 @@ import DashboardPage from './pages/dashboard/dashboard'
 import NotesPage from './pages/dashboard/notes/NotesPage'
 import TasksPage from './pages/dashboard/tasks/TasksPage'
 import FavoritesPage from './pages/dashboard/favorites/FavoritesPage'
-import SettingsPage from './pages/dashboard/settings/SettingsPage'
 
 /** @typedef {import('./types/auth').AuthSession} AuthSession */
 
@@ -62,6 +61,13 @@ function App() {
     setNotes((current) => current.filter((item) => item.id !== note.id))
   }
 
+  async function toggleFavorite(note) {
+    const data = await requestNotes(`/${note.id}/favorite`, {
+      method: 'PATCH', body: JSON.stringify({ isFavorite: !note.isFavorite }),
+    })
+    setNotes((current) => current.map((item) => item.id === data.note.id ? data.note : item))
+  }
+
   useEffect(() => {
     if (!session) return undefined
     const controller = new AbortController()
@@ -81,13 +87,13 @@ function App() {
 
   if (session) return (
     (() => {
-      const pageProps = { user: session.user, notes, onSaveNote: saveNote, onDeleteNote: deleteNote, onCompleteNote: completeNote, onLogout: () => {
+      const pageProps = { user: session.user, notes, onSaveNote: saveNote, onDeleteNote: deleteNote, onCompleteNote: completeNote, onToggleFavorite: toggleFavorite, onLogout: () => {
       try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
       setNotes([])
       setSession(null)
       window.location.hash = 'home'
       }}
-      const pages = { '#notes': NotesPage, '#tasks': TasksPage, '#favorites': FavoritesPage, '#settings': SettingsPage }
+      const pages = { '#notes': NotesPage, '#tasks': TasksPage, '#favorites': FavoritesPage }
       const Page = pages[hash] || DashboardPage
       return <Page {...pageProps} />
     })()

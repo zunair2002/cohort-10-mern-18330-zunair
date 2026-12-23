@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Search, Bell } from 'lucide-react'
+import { CheckCircle2, FileText } from 'lucide-react'
 import DashboardSidebar from '../../components/dashboard/DashboardSidebar'
 import ActivityPanel from '../../components/dashboard/ActivityPanel'
 import CalendarPanel from '../../components/dashboard/CalendarPanel'
@@ -9,6 +9,7 @@ import TaskList from '../../components/dashboard/TaskList'
 
 export default function DashboardPage({ user, onLogout, notes, onCompleteNote }) {
   const [selectedDate, setSelectedDate] = useState(new Date())
+  const completedNotes = notes.filter((note) => note.status === 'Ready').length
   return (
     <main className="min-h-dvh bg-[radial-gradient(ellipse_at_4%_62%,#ffe5c7,transparent_38%),radial-gradient(ellipse_at_96%_27%,#dce1ff,transparent_40%),linear-gradient(#eeece5,#faf9f5)] p-3 text-slate-900 sm:p-5">
 
@@ -19,7 +20,7 @@ export default function DashboardPage({ user, onLogout, notes, onCompleteNote })
         {/* Top Header */}
         
 {/* Top Header */}
-<header className="mb-8 flex flex-wrap items-center gap-5">
+<header className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-[26px] border border-white/70 bg-white/65 px-7 py-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-xl">
 
   {/* Greeting */}
   <div className="shrink-0">
@@ -37,28 +38,17 @@ export default function DashboardPage({ user, onLogout, notes, onCompleteNote })
     </p>
   </div>
 
-  {/* Search Bar */}
-  <label className="group ml-0 sm:ml-4 flex h-11 min-w-[180px] flex-1 items-center gap-3 rounded-xl bg-white/75 px-4 text-slate-500 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition-all duration-200 hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.06)] focus-within:bg-white focus-within:shadow-[0_0_0_2px_rgba(15,23,42,0.07),0_4px_14px_rgba(0,0,0,0.06)]">
-
-    <Search className="size-4 shrink-0 text-slate-500 transition-colors group-focus-within:text-slate-950" />
-
-    <input
-      className="min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
-      placeholder="Search..."
-    />
-
-    <kbd className="hidden rounded-md bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-400 sm:block">
-      ⌘ K
-    </kbd>
-  </label>
-
-  {/* Notifications */}
-  <button className="relative grid size-11 shrink-0 place-items-center rounded-xl text-slate-600 transition-all hover:bg-white hover:text-slate-950 hover:shadow-sm">
-    <Bell className="size-5" />
-    <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-slate-900 text-[9px] font-bold text-white ring-2 ring-white">
-      1
-    </span>
-  </button>
+  <div className="ml-auto flex items-center gap-2 sm:gap-3">
+    <div className="hidden items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-xs sm:flex">
+      <FileText className="size-4 text-indigo-500" />
+      <span className="font-bold text-slate-900">{notes.length}</span><span className="text-slate-500">notes</span>
+    </div>
+    <div className="hidden items-center gap-2 rounded-xl bg-emerald-50/80 px-3 py-2 text-xs sm:flex">
+      <CheckCircle2 className="size-4 text-emerald-500" />
+      <span className="font-bold text-slate-900">{completedNotes}/{notes.length}</span><span className="text-slate-500">done</span>
+    </div>
+    <a href="#notes" className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_18px_-8px_rgba(15,23,42,0.6)] transition hover:-translate-y-0.5 hover:bg-slate-800"><span className="hidden sm:inline">Let's start</span></a>
+  </div>
 
 </header>
 
