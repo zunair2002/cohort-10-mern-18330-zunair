@@ -20,7 +20,6 @@ app.use(express.json());
 app.use(pinohttp({
   logger,
   serializers: {
-    // Keep access logs deliberately small. Do not include query strings, headers, or bodies.
     req: (req) => ({
       id: req.id,
       method: req.method,
