@@ -39,7 +39,7 @@ function HeroSection() {
             className="group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/50 px-7 text-sm font-semibold text-slate-900 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-white/80"
             href="#download"
           >
-            Explore features
+            Explore
             <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
           </a>
         </div>
@@ -55,12 +55,9 @@ function HeroSection() {
               </span>
             ))}
           </div>
-          <span>Join 10k+ thinkers</span>
         </div>
       </div>
 
-      {/* Space for the future hero image, aligned to the landing page gutters. */}
-      <div aria-hidden="true" className="aspect-video w-full sm:aspect-[3/1]" />
     </section>
   )
 }

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, MoreHorizontal, Plus, Search, Star, Trash2, X } from "lucide-react";
 import DashboardSidebar from "../../../components/dashboard/DashboardSidebar";
+import RichTextNote, { RichTextView } from "../../../components/RichTextNote";
+import { notePlainText } from "../../../components/noteText";
+import NotePreview from "../../../components/NotePreview";
 
 const PAGE_SIZE = 8;
 
@@ -212,9 +215,7 @@ function NoteCard({ note, color, onFavorite, onOpen }) {
       <h4 className="mt-3 line-clamp-1 text-sm font-bold text-slate-800">
         {note.title}
       </h4>
-      <p className="mt-1 line-clamp-3 flex-1 text-[11px] leading-4 text-slate-500">
-        {note.text}
-      </p>
+      <NotePreview value={note.text} />
 
       <div className="mt-2 flex items-center justify-between border-t border-black/5 pt-2 text-[9px] font-medium text-slate-400">
         <span className="flex items-center gap-1">
@@ -229,13 +230,14 @@ function NoteCard({ note, color, onFavorite, onOpen }) {
 function NoteModal({ note, startEditing, onSave, onDelete, onClose, error }) {
   const [draft, setDraft] = useState(note);
   const [editing, setEditing] = useState(startEditing);
+  const [titleError, setTitleError] = useState("");
   const dialog = useRef(null);
 
   // Keep keyboard focus inside the dialog
   useEffect(() => {
     const element = dialog.current;
     const getItems = () =>
-      [...element.querySelectorAll("button, input, textarea")].filter(
+      [...element.querySelectorAll('button, input, textarea, [contenteditable="true"]')].filter(
         (item) => !item.disabled,
       );
     getItems()[0]?.focus();
@@ -283,19 +285,20 @@ function NoteModal({ note, startEditing, onSave, onDelete, onClose, error }) {
 
         {editing ? (
           <div className="mt-5 grid gap-4">
-            <input
-              value={draft.title}
-              onChange={(e) => update("title", e.target.value)}
-              placeholder="Note title"
-              className="rounded-xl border border-slate-200 px-4 py-3 text-lg font-bold outline-none focus:border-slate-500"
-            />
-            <textarea
-              value={draft.text}
-              onChange={(e) => update("text", e.target.value)}
-              placeholder="Write your note..."
-              rows="6"
-              className="resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-slate-500"
-            />
+            <div>
+              <input
+                value={draft.title}
+                onChange={(e) => { update("title", e.target.value); setTitleError(""); }}
+                placeholder="Note title"
+                aria-label="Note title"
+                aria-required="true"
+                aria-invalid={Boolean(titleError)}
+                aria-describedby={titleError ? "note-title-error" : undefined}
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-lg font-bold outline-none focus:border-slate-500"
+              />
+              {titleError && <p id="note-title-error" role="alert" className="mt-1 text-sm text-rose-600">{titleError}</p>}
+            </div>
+            <RichTextNote value={draft.text} onChange={(value) => update("text", value)} />
           </div>
         ) : (
           <div className="mt-5">
@@ -303,9 +306,7 @@ function NoteModal({ note, startEditing, onSave, onDelete, onClose, error }) {
               {draft.status}
             </span>
             <h2 className="mt-4 text-2xl font-bold">{draft.title}</h2>
-            <p className="mt-3 whitespace-pre-wrap leading-7 text-slate-600">
-              {draft.text}
-            </p>
+            <div className="mt-3 leading-7 text-slate-600"><RichTextView value={draft.text} /></div>
             <p className="mt-6 text-xs text-slate-400">
               Updated {formatUpdated(draft.updatedAt)}
             </p>
@@ -337,10 +338,13 @@ function NoteModal({ note, startEditing, onSave, onDelete, onClose, error }) {
             </button>
             {editing ? (
               <button
-                onClick={() =>
-                  draft.title.trim() &&
-                  onSave({ ...draft, title: draft.title.trim() })
-                }
+                onClick={() => {
+                  if (!draft.title.trim()) {
+                    setTitleError("Title is required.");
+                    return;
+                  }
+                  if (notePlainText(draft.text).trim()) onSave({ ...draft, title: draft.title.trim() });
+                }}
                 className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
               >
                 Save note

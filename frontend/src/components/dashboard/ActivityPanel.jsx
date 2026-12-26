@@ -1,48 +1,58 @@
-function dayKey(date) {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+function getDateKey(date) {
+  return new Date(date).toDateString();
+}
+
+function getLast7Days() {
+  const days = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    days.push(date);
+  }
+
+  return days;
 }
 
 export default function ActivityPanel({ notes }) {
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - (6 - index));
-    return date;
-  });
-  const activity = days.map((date) => {
-    const key = dayKey(date);
+  const chartData = getLast7Days().map((date) => {
+    const dateKey = getDateKey(date);
+
+    const createdNotes = notes.filter(
+      (note) => note.createdAt && getDateKey(note.createdAt) === dateKey
+    );
+
+    const completedNotes = notes.filter(
+      (note) =>
+        note.status === "Ready" &&
+        note.updatedAt &&
+        getDateKey(note.updatedAt) === dateKey
+    );
+
     return {
-      label: date.toLocaleDateString(undefined, { weekday: "short" }),
-      total: notes.filter(
-        (note) => note.createdAt && dayKey(new Date(note.createdAt)) === key,
-      ).length,
-      completed: notes.filter(
-        (note) =>
-          note.status === "Ready" &&
-          note.updatedAt &&
-          dayKey(new Date(note.updatedAt)) === key,
-      ).length,
+      day: date.toLocaleDateString(undefined, { weekday: "short" }),
+      created: createdNotes.length,
+      completed: completedNotes.length,
     };
   });
-  const maxValue = Math.max(
-    1,
-    ...activity.flatMap((day) => [day.total, day.completed]),
-  );
 
-  // Y-axis: 4 equal steps with whole numbers
-  const step = Math.max(1, Math.ceil(maxValue / 4));
-  const axisMax = step * 4;
-  const ticks = [0, 1, 2, 3, 4].map((i) => i * step);
+  // find the highest value so bars fit inside the chart
+  let highest = 1;
+  chartData.forEach((item) => {
+    highest = Math.max(highest, item.created, item.completed);
+  });
 
-  // Chart layout (full width)
-  const width = 420;
-  const left = 0;
-  const right = width;
-  const baseline = 150;
+  const step = Math.ceil(highest / 4);
+  const yMax = step * 4;
+  const yLabels = [0, step, step * 2, step * 3, yMax];
+
+  const chartWidth = 420;
   const chartHeight = 130;
-  const groupWidth = (right - left) / 7;
+  const bottom = 150;
+  const columnWidth = chartWidth / 7;
   const barWidth = 18;
-  const barGap = 4;
+
+  const getBarHeight = (value) => (value / yMax) * chartHeight;
 
   return (
     <section className="flex flex-col rounded-3xl border border-white/70 bg-white/55 p-6 shadow-[0_8px_32px_-12px_rgba(99,102,241,0.2)] backdrop-blur-xl">
@@ -60,7 +70,6 @@ export default function ActivityPanel({ notes }) {
         </span>
       </div>
 
-      {/* Legend on top */}
       <div className="mt-5 flex items-center gap-5 text-xs text-slate-600">
         <span className="flex items-center gap-2">
           <span className="size-3 rounded-full bg-indigo-400" />
@@ -74,65 +83,58 @@ export default function ActivityPanel({ notes }) {
 
       <svg
         className="mt-3 h-56 w-full"
-        viewBox={`0 0 ${width} 190`}
+        viewBox={`0 0 ${chartWidth} 190`}
         preserveAspectRatio="none"
         role="img"
         aria-label="Notes created and completed over the last seven days"
       >
-        {/* Full-width grid lines */}
-        {ticks.map((tick) => {
-          const y = baseline - (tick / axisMax) * chartHeight;
+        {/* grid lines */}
+        {yLabels.map((label) => {
+          const y = bottom - getBarHeight(label);
+
           return (
-            <g key={tick}>
+            <g key={label}>
               <line
-                x1={left}
-                x2={right}
+                x1="0"
+                x2={chartWidth}
                 y1={y}
                 y2={y}
                 stroke="#E4E4E4"
                 strokeDasharray="4 5"
               />
               <text x="2" y={y - 4} fill="#64748b" fontSize="8">
-                {tick}
+                {label}
               </text>
             </g>
           );
         })}
 
-        {/* Grouped bars + day labels */}
-        {activity.map((day, index) => {
-          const groupStart = left + index * groupWidth;
-          const groupCenter = groupStart + groupWidth / 2;
-          const x1 = groupCenter - barWidth - barGap / 2;
-          const x2 = groupCenter + barGap / 2;
-          const totalHeight = (day.total / axisMax) * chartHeight;
-          const completedHeight = (day.completed / axisMax) * chartHeight;
+        {/* bars */}
+        {chartData.map((item, index) => {
+          const center = index * columnWidth + columnWidth / 2;
+          const createdHeight = getBarHeight(item.created);
+          const completedHeight = getBarHeight(item.completed);
+
           return (
-            <g key={day.label}>
+            <g key={item.day}>
               <rect
-                x={x1 + 5}
-                y={baseline - totalHeight}
+                x={center - 15}
+                y={bottom - createdHeight}
                 width={barWidth}
-                height={totalHeight}
+                height={createdHeight}
                 rx="2"
                 fill="#818cf8"
               />
               <rect
-                x={x2 + 5}
-                y={baseline - completedHeight}
+                x={center + 7}
+                y={bottom - completedHeight}
                 width={barWidth}
                 height={completedHeight}
                 rx="2"
                 fill="#34d399"
               />
-              <text
-                x={groupCenter}
-                y={baseline + 14}
-                textAnchor="start"
-                fill="#64748b"
-                fontSize="8"
-              >
-                {day.label}
+              <text x={center} y={bottom + 14} fill="#64748b" fontSize="8">
+                {item.day}
               </text>
             </g>
           );

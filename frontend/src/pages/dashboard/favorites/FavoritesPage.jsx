@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FileText, Heart, Trash2 } from "lucide-react";
 import DashboardSidebar from "../../../components/dashboard/DashboardSidebar";
+import NotePreview from "../../../components/NotePreview";
 
 const PAGE_SIZE = 8;
 const cardColors = [
@@ -121,9 +122,7 @@ function FavoriteCard({ note, color, onRemove }) {
       <h3 className="mt-3 line-clamp-1 text-sm font-bold text-slate-800">
         {note.title}
       </h3>
-      <p className="mt-1 line-clamp-3 flex-1 text-[11px] leading-4 text-slate-500">
-        {note.text}
-      </p>
+      <NotePreview value={note.text} />
       <div className="mt-2 flex items-center justify-between border-t border-black/5 pt-2 text-[9px] font-medium text-slate-400">
         <span className="flex items-center gap-1">
           <FileText className="size-2.5" /> Note
